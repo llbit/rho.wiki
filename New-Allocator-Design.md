@@ -24,7 +24,7 @@ Future work:
 
 Allocation sizes are divided into three categories: **small** (<= 256 bytes), **medium** (<= 2^17 bytes), and **large** (> 2^17 bytes). Allocations for each size category are handled differently. Small allocations are rounded up to 8 byte sizes, medium and large allocations are rounded up to the nearest power of two.
 
-
+[[images/allocator-overview.png]]
 
 ### Small allocations
 
@@ -51,6 +51,10 @@ Pointer lookup is done differently for small objects, and medium/large objects. 
 ### Small object lookup
 
 The bounds of the small object arena are initialized on startup when it is allocated. The pointer to the first and one-past the last allocated superblock in the arena are updated as more and more superblocks are allocated from the arena.
+
+[[images/allocator-arena.png]]
+
+[[images/allocator-superblock.png]]
 
 The following algorithm is used to identify small objects:
 
@@ -91,9 +95,15 @@ A hash table is used to track medium and large allocations. The name comes from 
 
 The following diagram illustrates the layout of the hash table:
 
+[[images/allocator-hashtable.png]]
+
 To calculate pointer hashes, the lowest 19 bits are shifted away. Each allocation may still span multiple hash values and so to identify all internal pointers it is often necessary to store multiple entries for an allocation in the hash table:
 
+[[images/allocator-hashtable2.png]]
+
 Even when a single allocation has size 2^19 it may be necessary to store two hash table entries for the object:
+
+[[images/allocator-hashkeys.png]]
 
 Special care has to be taken when an allocation is taken out of the hash table (superblocks are not taken out, only large allocations), to ensure that all the hash entries for the allocation are removed.
 
